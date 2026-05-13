@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Новий аналіз{% endblock %}
+
+{% block content %}
+<h1>Параметри замовлення</h1>
+<p class="subtitle">Заповніть форму — система підбере оптимальний комплекс захисту.</p>
+
+<form action="{{ url_for('analyze') }}" method="POST" class="form-card">
+
+  <div class="form-group">
+    <label for="product_type">Тип продукції</label>
+    <select name="product_type" id="product_type" required>
+      <option value="">— оберіть —</option>
+      {% for pt in product_types %}
+        <option value="{{ pt.id }}">{{ pt.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Рівень бюджету</label>
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="budget" value="low"> Низький
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="budget" value="medium" checked> Середній
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="budget" value="high"> Високий
+      </label>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Наявне обладнання для верифікації</label>
+    <p class="hint">Позначте лише те, що є у вашого замовника або кінцевого перевіряючого.</p>
+    <div class="checkbox-group">
+      {% for eq in equipment_types %}
+        <label class="checkbox-label">
+          <input type="checkbox" name="equipment" value="{{ eq.id }}">
+          {{ eq.name }}
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Виконати аналіз</button>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Скасувати</a>
+  </div>
+
+</form>
+{% endblock %}

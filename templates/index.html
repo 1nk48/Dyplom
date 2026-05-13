@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Головна — Система захисту{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Підтримка вибору методів захисту друкованої продукції</h1>
+  <p class="hero-sub">
+    Система аналізує параметри вашого замовлення і формує обґрунтовані рекомендації
+    щодо оптимального комплексу захисних технологій на основі методу TOPSIS.
+  </p>
+  <a href="{{ url_for('form') }}" class="btn btn-primary">Почати аналіз</a>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <div class="feature-icon">&#128194;</div>
+    <h3>База знань</h3>
+    <p>15 методів захисту трьох груп: поліграфічні, фізико-хімічні та цифрові.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">&#9881;</div>
+    <h3>Алгоритм TOPSIS</h3>
+    <p>Багатокритеріальне ранжування з урахуванням рівня захисту, вартості та верифікованості.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">&#128203;</div>
+    <h3>Детальний звіт</h3>
+    <p>Рекомендований комплекс методів з поясненням підстав кожного рішення.</p>
+  </div>
+</section>
+
+{% if history %}
+<section class="recent">
+  <h2>Останні аналізи</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Дата</th>
+        <th>Тип продукції</th>
+        <th>Бюджет</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in history %}
+      <tr>
+        <td>{{ rec.id }}</td>
+        <td>{{ rec.created_at }}</td>
+        <td>{{ rec.product_name }}</td>
+        <td>{{ rec.budget }}</td>
+        <td><a href="{{ url_for('result', query_id=rec.id) }}">Переглянути</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Результати аналізу #{{ data.id }}{% endblock %}
+
+{% block content %}
+<div class="result-header">
+  <h1>Результати аналізу</h1>
+  <div class="result-meta">
+    <span>&#128197; {{ data.created_at }}</span>
+    <span>&#128196; {{ data.product_name }}</span>
+    <span>&#128176; Бюджет: {{ budget_label }}</span>
+  </div>
+</div>
+
+{% if ranked %}
+<section class="result-section">
+  <h2>Рекомендовані методи захисту</h2>
+  <p class="section-sub">
+    Методи відсортовані за коефіцієнтом відносної близькості CC (від 0 до 1).
+    Вищий CC означає кращу відповідність параметрам замовлення.
+  </p>
+
+  {% for group_id, group_data in grouped.items() %}
+    {% if group_data.methods %}
+    <div class="group-block">
+      <h3>{{ group_data.name }}</h3>
+      <div class="method-cards">
+        {% for m in group_data.methods %}
+        <div class="method-card {% if loop.first %}method-card--top{% endif %}">
+          <div class="method-card__header">
+            <span class="method-name">{{ m.name }}</span>
+            <span class="cc-badge" title="Коефіцієнт відносної близькості TOPSIS">
+              CC = {{ m.cc }}
+            </span>
+          </div>
+          <p class="method-desc">{{ m.description }}</p>
+          <div class="method-stats">
+            <span title="Рівень захисту">
+              Захист: {% for i in range(m.protection_level) %}★{% endfor %}{% for i in range(5 - m.protection_level) %}☆{% endfor %}
+            </span>
+            <span title="Вартість">
+              Вартість: {{ ['Низька','Середня','Висока'][m.cost - 1] }}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+</section>
+{% else %}
+<div class="alert alert-error">
+  За вказаними параметрами не знайдено жодного придатного методу захисту.
+  Спробуйте збільшити бюджет або вказати більше доступного обладнання.
+</div>
+{% endif %}
+
+{% if excluded %}
+<section class="result-section">
+  <h2>Виключені методи</h2>
+  <p class="section-sub">Ці методи не увійшли до рекомендацій через такі причини:</p>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Метод</th>
+        <th>Група</th>
+        <th>Причина виключення</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in excluded %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td>{{ m.group_name }}</td>
+        <td>{{ m.reasons | join('; ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="result-actions">
+  <a href="{{ url_for('form') }}" class="btn btn-primary">Новий аналіз</a>
+  <a href="{{ url_for('history') }}" class="btn btn-secondary">Історія</a>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Історія аналізів{% endblock %}
+
+{% block content %}
+<h1>Історія аналізів</h1>
+
+{% if records %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Дата</th>
+      <th>Тип продукції</th>
+      <th>Бюджет</th>
+      <th>Дії</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for rec in records %}
+    <tr>
+      <td>{{ rec.id }}</td>
+      <td>{{ rec.created_at }}</td>
+      <td>{{ rec.product_name }}</td>
+      <td>{{ rec.budget }}</td>
+      <td class="actions">
+        <a href="{{ url_for('result', query_id=rec.id) }}">Переглянути</a>
+        <form action="{{ url_for('delete', query_id=rec.id) }}" method="POST"
+              style="display:inline"
+              onsubmit="return confirm('Видалити цей запис?')">
+          <button type="submit" class="btn-link btn-danger">Видалити</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Записів ще немає. <a href="{{ url_for('form') }}">Виконайте перший аналіз</a>.</p>
+{% endif %}
+{% endblock %}
